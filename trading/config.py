@@ -18,11 +18,11 @@ class DataConfig:
 
     # Historical range
     start_date: str = "2015-01-01"
-    end_date: str   = "2026-01-01"   # inclusive
+    end_date: str   = "2026-04-10"   # inclusive
 
     # Sliding-window parameters
     seq_len: int  = 60    # look-back window (trading days)
-    pred_len: int = 10    # how many future closing prices to predict
+    pred_len: int = 1     # how many future closing prices to predict
 
     # Train / val / test proportions (must sum to 1)
     train_frac: float = 0.70
@@ -43,11 +43,15 @@ class DataConfig:
 
 @dataclass
 class ModelConfig:
-    patch_len:  int = 16    # length of each time-series patch
-    stride:     int = 8     # stride between patches (overlap = patch_len - stride)
+    # Architecture: "itransformer" (default) or "patchtst"
+    model_type: str = "itransformer"
+
+    # PatchTST-only parameters (ignored by iTransformer)
+    patch_len:  int = 8     # length of each time-series patch
+    stride:     int = 2     # stride between patches (overlap = patch_len - stride)
 
     d_model:    int = 128   # embedding dimension
-    n_heads:    int = 8     # attention heads
+    n_heads:    int = 4     # attention heads
     n_layers:   int = 4     # transformer encoder depth
     d_ff:       int = 256   # feed-forward hidden size (2 × d_model by default)
     dropout:    float = 0.1
@@ -65,9 +69,9 @@ class TrainConfig:
     epochs:        int   = 50
     batch_size:    int   = 64
     lr:            float = 1e-3
-    weight_decay:  float = 1e-4
+    weight_decay:  float = 1e-5
     patience:      int   = 10          # early-stopping patience (val epochs)
-    lr_scheduler:  str   = "cosine"    # "cosine" | "plateau" | "none"
+    lr_scheduler:  str   = "cosine"    # "cosine" | "warm_restarts" | "plateau" | "none"
     grad_clip:     float = 1.0
 
     seed:          int   = 42

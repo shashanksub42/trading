@@ -19,7 +19,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.optim import AdamW
-from torch.optim.lr_scheduler import CosineAnnealingLR, ReduceLROnPlateau
+from torch.optim.lr_scheduler import CosineAnnealingLR, CosineAnnealingWarmRestarts, ReduceLROnPlateau
 
 import matplotlib
 matplotlib.use("Agg")
@@ -87,7 +87,7 @@ def run_epoch(model, loader, criterion, optimizer, device, train: bool):
             if train:
                 optimizer.zero_grad()
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=cfg.train.grad_clip)
                 optimizer.step()
 
             total_loss += loss.item()
@@ -136,12 +136,23 @@ def train(cfg=None):
     # Optimiser + scheduler
     # ------------------------------------------------------------------
     criterion = nn.MSELoss()
-    optimizer = AdamW(model.parameters(),
-                      lr=cfg.train.lr,
-                      weight_decay=cfg.train.weight_decay)
+    # Higher weight decay for the large prediction head
+    head_params  = set(id(p) for p in model.head.parameters())
+    other_params = [p for p in model.parameters() if id(p) not in head_params]
+    head_param_list = list(model.head.parameters())
+    optimizer = AdamW(
+        [
+            {"params": other_params,    "weight_decay": cfg.train.weight_decay},
+            {"params": head_param_list, "weight_decay": cfg.train.weight_decay * 10},
+        ],
+        lr=cfg.train.lr,
+        betas=(0.9, 0.95),
+    )
 
     if cfg.train.lr_scheduler == "cosine":
         scheduler = CosineAnnealingLR(optimizer, T_max=cfg.train.epochs, eta_min=1e-6)
+    elif cfg.train.lr_scheduler == "warm_restarts":
+        scheduler = CosineAnnealingWarmRestarts(optimizer, T_0=10, T_mult=2, eta_min=1e-6)
     elif cfg.train.lr_scheduler == "plateau":
         scheduler = ReduceLROnPlateau(optimizer, mode="min", patience=5, factor=0.5)
     else:

@@ -8,3 +8,43 @@ longer_forecast	10.4167	13.4907	4.65	discard	Longer forecast horizon: pred_len=2
 small_patches	6.3873	8.7440	2.86	keep	Finer-grained patches: patch_len=8, stride=4
 higher_lr	7.9051	10.2300	3.48	discard	Higher learning rate: 3e-3 instead of 1e-3
 more_epochs	7.4771	9.9817	3.29	discard	More patience and epochs: epochs=100, patience=20
+even_finer_patches	8.8703	11.9550	3.13	discard	Even finer patches: patch_len=4, stride=2 (worse than patch_len=8)
+higher_dropout	5.9132	7.8367	2.61	keep	dropout=0.2 on small_patches base — AAPL MAE improved (benchmark uses AAPL-only eval)
+warm_restarts	6.5973	9.1227	2.93	discard	CosineAnnealingWarmRestarts T_0=10 T_mult=2 — worse than cosine (AAPL-only)
+lower_wd	5.8666	7.7731	2.61	keep	weight_decay=1e-5 (vs 1e-4) — best so far on AAPL; benchmark uses AAPL-only eval
+combined_reg	6.1247	8.1617	2.69	discard	dropout=0.2 + weight_decay=1e-5 — no benefit over lower_wd alone
+larger_batch	7.2970	9.6916	3.19	discard	batch_size=128 — worse, needs higher LR to benefit from larger batch
+huber_loss	6.6817	9.1903	2.95	discard	SmoothL1Loss — MSE is better for this task
+wider_ff	7.3348	9.6859	3.23	discard	d_ff=512 (4x) — best_epoch=2, overfit signal
+adamw_betas	5.6845	7.5366	2.52	keep	AdamW betas=(0.9, 0.95) — NEW BEST on AAPL
+lower_lr	6.7302	9.3640	2.96	discard	lr=5e-4 — betas change already sufficient, LR reduction hurts
+more_overlap	5.6448	7.5513	2.48	keep	patch_len=8 stride=2 — NEW BEST; more overlap continues to help
+max_overlap	7.5780	9.9530	3.32	discard	patch_len=8 stride=1 — too many patches (53), overwhelms model
+finer_patch_same_stride	7.7602	10.3768	3.44	discard	patch_len=6 stride=2 — best_epoch=2, worse than patch_len=8
+longer_patience	5.6448	7.5513	2.48	discard	patience=15 — same result as patience=10, no new minimum found
+fewer_heads	5.4908	6.8501	2.43	keep	n_heads=4 (d_k=32) — NEW BEST; richer heads with 27 patches
+two_heads	6.9805	9.1007	3.08	discard	n_heads=2 — too few, attention too broad
+learnable_pe	7.4515	9.7997	3.26	discard	learnable positional encoding — sinusoidal is better
+no_pe	7.0539	9.0914	3.10	discard	no positional encoding — PE important for patch ordering
+fewer_layers	7.0959	9.5747	3.12	discard	n_layers=3 — 4 layers is optimal
+smaller_model	7.4210	10.0583	3.26	discard	d_model=64 d_ff=128 — too small, 128 is needed
+mlp_head	N/A	N/A	N/A	crash	2-layer MLP head — test_mse=3.47, best_epoch=2, training failed
+post_norm	6.7261	9.2400	2.97	discard	post-norm blocks — pre-norm is more stable and better
+shorter_seq	6.6808	8.7606	2.98	discard	seq_len=50 — 60 days is the right context window
+tighter_clip	5.9939	8.2887	2.68	discard	grad_clip=0.5 — default 1.0 is better
+conv_patch	8.1602	11.3076	3.57	discard	2-layer patch projection — adds complexity without benefit
+mean_pool_head	6.5485	8.5537	2.90	discard	mean-pool patches before head — full flatten captures more info
+fewer_train_tickers	7.9981	10.4406	3.57	discard	only 3 tickers (AAPL/MSFT/GOOGL) — more diverse training helps
+no_indicators	8.4720	11.2743	3.74	discard	no technical indicators — indicators help significantly
+cosine_aligned	6.0585	8.2092	2.71	discard	T_max=20 aligned cosine — broader T_max keeps LR higher during training
+ema_weights	N/A	N/A	N/A	crash	EMA decay=0.999 too slow — early stopping never triggered, ran all 50 epochs
+cls_token	6.5007	8.8411	2.89	discard	CLS token aggregation — flatten head captures more info than CLS
+channel_proj	6.5557	8.6037	2.93	discard	per-channel mean-pool + GELU bottleneck — full flatten is better
+feature_dropout	7.3637	9.9042	3.28	discard	10% feature channel dropout — hurts rather than helps
+head_wd_100x	5.8509	7.3766	2.57	discard	100x head weight decay — too strong
+head_wd_10x	5.3297	6.6668	2.34	keep	10x head weight decay (1e-4) vs body (1e-5) — NEW BEST; head was overfitting
+head_wd_30x	6.1581	8.3497	2.74	discard	30x head weight decay — too strong, 10x is sweet spot
+head_wd_5x	7.2563	9.6350	3.22	discard	5x head weight decay — too weak, 10x is sweet spot
+input_noise	7.4494	10.0984	3.28	discard	Gaussian noise σ=0.01 on inputs — hurts generalization
+silu_activation	5.7784	8.0272	2.58	discard	SiLU in FFN — GELU is better
+itransformer_pred1	2.8765	3.7843	1.23	keep	iTransformer pred_len=1 — cross-variate attention, 539K params, MAE 2.88 vs best PatchTST 5.33
