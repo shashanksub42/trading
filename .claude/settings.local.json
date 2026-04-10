@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PATCH_LEN=4 PATCH_STRIDE=2 SAVE_PATH=./checkpoints/best_model.pt ../.venv/bin/python train.py)",
+      "Bash(../.venv/bin/python predict.py --mode backtest --ckpt ./checkpoints/best_model.pt)",
+      "Bash(../.venv/bin/python predict.py --ticker MSFT --mode backtest --ckpt ./checkpoints/best_model.pt)",
+      "Bash(../.venv/bin/python predict.py --ticker GOOGL --mode backtest --ckpt ./checkpoints/best_model.pt)",
+      "Bash(../.venv/bin/python train.py)",
+      "Bash(break)",
+      "Bash([ -f \"$F\" ])",
+      "Bash(wait 51743)",
+      "Bash(../.venv/bin/python predict.py --ticker AAPL --mode backtest --ckpt ./checkpoints/best_model.pt)",
+      "Bash(../.venv/bin/python:*)",
+      "WebFetch(domain:github.com)",
+      "Bash(gh issue:*)",
+      "Bash(pip install:*)",
+      "Bash(pip show:*)",
+      "Bash(python utils/modular_model_converter.py --files_to_parse src/transformers/models/t5gemma2/modular_t5gemma2.py)",
+      "Bash(python3 -)",
+      "Bash(2>&1)",
+      "Bash(python3 -c ':*)",
+      "Bash(git add:*)",
+      "Bash(git rm:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}
