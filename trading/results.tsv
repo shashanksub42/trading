@@ -1,0 +1,10 @@
+tag	mae	rmse	mape	status	description
+baseline	8.0396	10.6015	3.02	keep	Default PatchTST — 4 layers, d_model=128, seq=60, pred=10
+baseline	6.9611	9.2031	3.05	keep	Default PatchTST — 4 layers, d_model=128, seq=60, pred=10
+deeper_model	8.2453	10.6806	3.63	discard	Deeper encoder: 6 layers instead of 4
+wider_model	8.1225	10.6460	3.57	discard	Wider model: d_model=256, d_ff implicitly 512
+longer_context	8.0120	10.9117	3.45	discard	Longer look-back: seq_len=120 (2× default 60)
+longer_forecast	10.4167	13.4907	4.65	discard	Longer forecast horizon: pred_len=20
+small_patches	6.3873	8.7440	2.86	keep	Finer-grained patches: patch_len=8, stride=4
+higher_lr	7.9051	10.2300	3.48	discard	Higher learning rate: 3e-3 instead of 1e-3
+more_epochs	7.4771	9.9817	3.29	discard	More patience and epochs: epochs=100, patience=20
